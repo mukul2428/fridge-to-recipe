@@ -32,6 +32,23 @@ def read_secret(name: str) -> str | None:
 
 
 API_KEY = read_secret("ANTHROPIC_API_KEY")
+APP_PASSWORD = read_secret("APP_PASSWORD")  # optional: stops strangers spending your credits
+
+
+# ---------------------------------------------------------------------------
+# Optional password gate
+# ---------------------------------------------------------------------------
+# st.session_state is a dict that survives the re-runs, for the same visitor.
+if APP_PASSWORD and not st.session_state.get("unlocked"):
+    st.title("🥕 Fridge to Recipe")
+    entered = st.text_input("Enter the app password", type="password")
+    if entered:
+        if entered == APP_PASSWORD:
+            st.session_state.unlocked = True
+            st.rerun()
+        else:
+            st.error("Wrong password.")
+    st.stop()  # nothing below this line runs until unlocked
 
 
 # ---------------------------------------------------------------------------
